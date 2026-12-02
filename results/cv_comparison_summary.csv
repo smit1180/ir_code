@@ -1,0 +1,8 @@
+﻿criterion,method,nDCG@5,nDCG@10,MAP
+relevance,purposed method,0.699353125,0.460144337,0.045483345
+quality,purposed method,0.862300665,0.602235517,0.043561875
+coherence,purposed method,0.459985996,0.283699891,0.041329799
+,,,,
+relevance,INTSEG run: INTSEG-Letter-no_stoplist-Krovetz-Icoef-Evidence-Par,0.684500627,0.452738172,0.043109768
+quality,INTSEG run: INTSEG-Letter-no_stoplist-Krovetz-Icoef-Evidence-Par,0.907570839,0.59607343,0.042596492
+coherence,INTSEG run: INTSEG-Letter-no_stoplist-Krovetz-Icoef-Evidence-Par,0.436847814,0.288605613,0.043219263

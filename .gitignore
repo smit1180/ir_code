@@ -1,0 +1,19 @@
+# Large Touché inputs and generated indexes
+/args_processed_04_01.tar
+/args_processed_04_01.tar.gz
+**/args_processed.csv
+**/args_processed_04_01/
+**/bm25_index/
+**/model_cache/
+**/transformers_cache/
+/kaggle_outputs/
+/touche_results/
+/touche_cv_reranker*/
+/touche_pool_ceiling*/
+/touche_recall_expanded/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
