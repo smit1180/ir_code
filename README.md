@@ -1,6 +1,11 @@
-# Touché Argument-Pair Retrieval
+# Semantic Argument Search for Controversial Questions
 
-Code for Touché CLEF 2022 Task 1 argument-pair retrieval. The repository contains the organized implementation, Kaggle entry points, and one comparison CSV. The full corpus and pretrained model weights are external inputs and are not stored in this Git repository.
+Touché CLEF 2022 Task 1 project for retrieving pairs of arguments related to controversial questions.
+
+**Authors:** Smit Patel (202511030)<br>Dhruv Prajapati (202511038)
+**GitHub:** [https://github.com/smit1180/ir_code](https://github.com/smit1180/ir_code)
+
+The repository contains the organized implementation, Kaggle entry points, and one comparison CSV. The full corpus and pretrained model weights are external inputs and are not stored in this Git repository.
 
 ## Repository layout
 
@@ -24,7 +29,7 @@ Code for Touché CLEF 2022 Task 1 argument-pair retrieval. The repository contai
 │   ├── data.py                # Candidate and qrel loading
 │   ├── model.py               # Multi-task reranker model
 │   ├── fusion.py              # Development-fitted score fusion
-│   ├── metrics.py             # nDCG, MAP, and candidate coverage
+│   ├── metrics.py             # nDCG and MAP
 │   └── pipeline.py            # Topic-level cross-validation
 ├── scripts/
 │   ├── run_retrieval.py       # Retrieval command-line entry point
@@ -36,10 +41,12 @@ Code for Touché CLEF 2022 Task 1 argument-pair retrieval. The repository contai
 
 ## Method at a glance
 
-1. Retrieve up to 100 sentences per topic with BM25 and up to 100 with full-corpus semantic search.
-2. Merge the candidate lists with reciprocal-rank fusion.
+1. Retrieve up to 500 sentences per topic with BM25 and up to 500 with full-corpus semantic search.
+2. Merge the rankings with reciprocal-rank fusion and pass at most 400 fused sentences to neural scoring.
 3. Score sentence relevance with a pretrained MS MARCO cross-encoder and predict query-conditioned support/oppose stance with a pretrained MNLI model.
-4. Form same-stance sentence pairs, score pair coherence with MiniLM embeddings, and write a ranked Touché run and a readable pair CSV.
+4. Form same-stance sentence pairs, score pair coherence with MiniLM embeddings, and write up to 1,000 ranked pairs per topic.
+
+The configured limits are BM25_TOP_K = 500, SEMANTIC_TOP_K = 500, MAX_RERANK_CANDIDATES = 400, and MAX_OUTPUT_PAIRS = 1000 in config.py.
 
 The retrieval pipeline uses pretrained models for inference; it does not fine-tune them. Its pair-score weights are fixed heuristics. The separate reranker starts from a pretrained MS MARCO model and trains task-specific outputs using the Touché relevance, quality, and coherence qrels in five topic-level CV folds.
 
@@ -84,7 +91,7 @@ Run the topic-held-out CV reranker using the saved candidate CSV:
 !python /kaggle/input/ir_code/scripts/train_cv_reranker.py --input-root /kaggle/input --candidate-csv /kaggle/working/touche_hybrid_output/proposed_pairs.csv --output-dir /kaggle/working/touche_cv_reranker
 ```
 
-The reranker does not rebuild the BM25 index or repeat semantic retrieval. It writes cv_comparison_summary.csv, cv_per_topic_metrics.csv, candidate_coverage.csv, fold predictions, and notes. If the Kaggle session restarts, attach the saved proposed_pairs.csv as an input and point --candidate-csv to that mounted file.
+The reranker does not rebuild the BM25 index or repeat semantic retrieval. It writes cv_comparison_summary.csv, cv_per_topic_metrics.csv, fold predictions, and notes. If the Kaggle session restarts, attach the saved proposed_pairs.csv as an input and point --candidate-csv to that mounted file.
 
 To change the run size or device, the retrieval entry point accepts --batch-size 64 and --cpu. By default it uses available CUDA devices; on Kaggle, select a GPU accelerator in notebook settings.
 
@@ -103,9 +110,9 @@ results/cv_comparison_summary.csv records the supplied proposed-method and selec
 | Coherence | Proposed method | 0.459986 | 0.283700 | 0.041330 |
 | Coherence | INTSEG reference run | 0.436848 | 0.288606 | 0.043219 |
 
-In this table, relevance is higher for the proposed method on all three measures. Quality and coherence are mixed. Treat these as the values recorded in the CSV; reproduce them from the corresponding saved run and matching qrels before presenting them as a verified result.
+In this table, relevance is higher for the proposed method on all three measures. Quality and coherence are mixed. These values are transcribed from the supplied results. They were not regenerated after setting the Git configuration to the limits above; rerun retrieval and evaluation before claiming that these scores were produced with the current configuration.
 
-The paper's Table 2 reports Touché 2021 System 1 values (MAP 0.0329, nDCG@5 0.0428, nDCG@10 0.0417). Those values use a different task year and are not a direct comparison with the 2022 qrels. The official 2022 leaderboard references published in config.py provide nDCG@5 only; run files are needed to calculate all three metrics for a matched 2022 baseline.
+The included paper's Table 2 reports Touché Task 1 results from 2021, so it is not a direct comparison with this project's 2022 qrels. The official 2022 leaderboard references in config.py provide nDCG@5 only; run files are needed to calculate all three metrics for a matched 2022 baseline.
 
 The reranker's CV metrics are a separate experiment from the first-stage results. Each fold holds out its test topics from that fold's model training, but the folds reuse the same benchmark topics overall. Describe these as topic-level cross-validation results, not an untouched official test result.
 
